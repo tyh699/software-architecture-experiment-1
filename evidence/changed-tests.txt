@@ -1,0 +1,15 @@
+唐远航 2026140745
+2026-12-06T22:19:34.611650+08:00
+test_equivalence (test_kwic.KWICTest.test_equivalence) ... ok
+test_reference_example_exact_bytes (test_kwic.KWICTest.test_reference_example_exact_bytes) ... ok
+test_shift_boundaries (test_kwic.KWICTest.test_shift_boundaries) ... ok
+test_socket_and_file_cli (test_kwic.KWICTest.test_socket_and_file_cli) ... ok
+test_sort_and_stability (test_kwic.KWICTest.test_sort_and_stability) ... ok
+test_unique_boundaries_and_first_spelling (test_kwic.KWICTest.test_unique_boundaries_and_first_spelling) ... ok
+test_unique_cli_file_and_socket (test_kwic.KWICTest.test_unique_cli_file_and_socket) ... ok
+test_whitespace_unicode (test_kwic.KWICTest.test_whitespace_unicode) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.687s
+
+OK

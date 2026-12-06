@@ -1,0 +1,4 @@
+2	1	kwic/__main__.py
+17	2	kwic/pipe.py
+13	1	kwic/shared.py
+44	0	tests/test_kwic.py

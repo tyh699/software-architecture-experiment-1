@@ -1,0 +1,50 @@
+[
+  {
+    "lines": 100,
+    "arch": "pipe",
+    "seconds": 0.0006183000004966743,
+    "peak_mib": 25.05078125
+  },
+  {
+    "lines": 100,
+    "arch": "shared",
+    "seconds": 0.0006443999955081381,
+    "peak_mib": 25.0390625
+  },
+  {
+    "lines": 1000,
+    "arch": "pipe",
+    "seconds": 0.0027681999999913387,
+    "peak_mib": 26.35546875
+  },
+  {
+    "lines": 1000,
+    "arch": "shared",
+    "seconds": 0.002616999998281244,
+    "peak_mib": 26.59765625
+  },
+  {
+    "lines": 10000,
+    "arch": "pipe",
+    "seconds": 0.022149799995531794,
+    "peak_mib": 37.28125
+  },
+  {
+    "lines": 10000,
+    "arch": "shared",
+    "seconds": 0.02178270000149496,
+    "peak_mib": 41.1328125
+  },
+  {
+    "lines": 100000,
+    "arch": "pipe",
+    "seconds": 0.23712849999719765,
+    "peak_mib": 148.19921875
+  },
+  {
+    "lines": 100000,
+    "arch": "shared",
+    "seconds": 0.24265010000090115,
+    "peak_mib": 187.3046875
+  }
+]

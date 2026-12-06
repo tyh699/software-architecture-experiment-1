@@ -1,0 +1,30 @@
+{
+  "workflow_start": "2026-12-06T22:19:33.678417+08:00",
+  "prior_design": "Existing design/prototype reused; not first-time development. Timings exclude previous work, report writing and benchmarks.",
+  "records": [
+    {
+      "phase": "pipe",
+      "start": "2026-12-06T22:19:33.678426+08:00",
+      "end": "2026-12-06T22:19:33.744528+08:00",
+      "seconds": 0.06610589999763761,
+      "returncode": 0,
+      "scope": "automated source adaptation and focused tests; excludes prior design and earlier prototype"
+    },
+    {
+      "phase": "shared",
+      "start": "2026-12-06T22:19:33.744538+08:00",
+      "end": "2026-12-06T22:19:33.808024+08:00",
+      "seconds": 0.06349150000460213,
+      "returncode": 0,
+      "scope": "automated source adaptation and focused tests; excludes prior design and earlier prototype"
+    },
+    {
+      "phase": "shared CLI and tests",
+      "start": "2026-12-06T22:19:33.808034+08:00",
+      "end": "2026-12-06T22:19:34.611630+08:00",
+      "seconds": 0.8036035999975866,
+      "returncode": 0,
+      "scope": "CLI integration, added tests and full regression execution"
+    }
+  ]
+}

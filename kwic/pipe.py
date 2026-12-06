@@ -22,6 +22,17 @@ class ShiftFilter:
                     yield ' '.join(words[i:] + words[:i])
         return Pipe(shifts())
 
+class UniqueFilter:
+    def apply(self, incoming):
+        def unique():
+            seen = set()
+            for line in incoming.items:
+                key = line.casefold()
+                if key not in seen:
+                    seen.add(key)
+                    yield line
+        return Pipe(unique())
+
 class SortFilter:
     def apply(self, incoming):
         return Pipe(sorted(incoming.items, key=str.casefold))
@@ -34,7 +45,11 @@ class OutputFilter:
             self.sink.write(line + '\n')
         return Pipe(())
 
-def run(stream, sink):
+def run(stream, sink, unique=False):
     channel = Pipe(stream)
-    for stage in [InputFilter(), ShiftFilter(), SortFilter(), OutputFilter(sink)]:
+    stages = [InputFilter(), ShiftFilter()]
+    if unique:
+        stages.append(UniqueFilter())
+    stages += [SortFilter(), OutputFilter(sink)]
+    for stage in stages:
         channel = stage.apply(channel)

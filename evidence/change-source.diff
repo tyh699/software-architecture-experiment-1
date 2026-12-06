@@ -1,0 +1,142 @@
+diff --git a/kwic/__main__.py b/kwic/__main__.py
+index 7c35c1f..e27722a 100644
+--- a/kwic/__main__.py
++++ b/kwic/__main__.py
+@@ -10,12 +10,13 @@ def main():
+     parser.add_argument('--out', required=True)
+     parser.add_argument('--host', default='127.0.0.1')
+     parser.add_argument('--port', type=int, default=12345)
++    parser.add_argument('--unique', action='store_true', help='Remove duplicate shifts, ignoring case')
+     args = parser.parse_args()
+     if args.mode == 'file' and not args.input:
+         parser.error('--mode file requires --in')
+     with open_source(args.mode, args.input, args.host, args.port) as stream:
+         with open(args.out, 'w', encoding='utf-8', newline='\n') as sink:
+-            {'pipe':pipe.run,'shared':shared.run}[args.arch](stream,sink)
++            {'pipe':pipe.run,'shared':shared.run}[args.arch](stream,sink,unique=args.unique)
+ 
+ if __name__ == '__main__':
+     main()
+diff --git a/kwic/pipe.py b/kwic/pipe.py
+index 5eb9cfa..3e0d33e 100644
+--- a/kwic/pipe.py
++++ b/kwic/pipe.py
+@@ -22,6 +22,17 @@ class ShiftFilter:
+                     yield ' '.join(words[i:] + words[:i])
+         return Pipe(shifts())
+ 
++class UniqueFilter:
++    def apply(self, incoming):
++        def unique():
++            seen = set()
++            for line in incoming.items:
++                key = line.casefold()
++                if key not in seen:
++                    seen.add(key)
++                    yield line
++        return Pipe(unique())
++
+ class SortFilter:
+     def apply(self, incoming):
+         return Pipe(sorted(incoming.items, key=str.casefold))
+@@ -34,7 +45,11 @@ class OutputFilter:
+             self.sink.write(line + '\n')
+         return Pipe(())
+ 
+-def run(stream, sink):
++def run(stream, sink, unique=False):
+     channel = Pipe(stream)
+-    for stage in [InputFilter(), ShiftFilter(), SortFilter(), OutputFilter(sink)]:
++    stages = [InputFilter(), ShiftFilter()]
++    if unique:
++        stages.append(UniqueFilter())
++    stages += [SortFilter(), OutputFilter(sink)]
++    for stage in stages:
+         channel = stage.apply(channel)
+diff --git a/kwic/shared.py b/kwic/shared.py
+index c194cc6..8209ddc 100644
+--- a/kwic/shared.py
++++ b/kwic/shared.py
+@@ -15,6 +15,16 @@ def circular_shift(storage):
+         for i in range(len(words)):
+             storage.shifts.append(' '.join(words[i:] + words[:i]))
+ 
++def remove_duplicates(storage):
++    seen = set()
++    kept = []
++    for line in storage.shifts:
++        key = line.casefold()
++        if key not in seen:
++            seen.add(key)
++            kept.append(line)
++    storage.shifts = kept
++
+ def alphabetize(storage):
+     storage.shifts.sort(key=str.casefold)
+ 
+@@ -22,9 +32,11 @@ def output(storage, sink):
+     for line in storage.shifts:
+         sink.write(line + '\n')
+ 
+-def run(stream, sink):
++def run(stream, sink, unique=False):
+     storage = LineStorage()
+     read_input(storage, stream)
+     circular_shift(storage)
++    if unique:
++        remove_duplicates(storage)
+     alphabetize(storage)
+     output(storage, sink)
+diff --git a/tests/test_kwic.py b/tests/test_kwic.py
+index 738eed9..035457c 100644
+--- a/tests/test_kwic.py
++++ b/tests/test_kwic.py
+@@ -42,4 +42,48 @@ class KWICTest(unittest.TestCase):
+                 if reference is None: reference=file_out.read_bytes()
+                 self.assertEqual(reference,file_out.read_bytes())
+ 
++
++    def test_unique_boundaries_and_first_spelling(self):
++        cases = [('', ''), ('\n  \n', ''), ('a a\n', 'a a\n'),
++                 ('a A\nA a\nSolo\nsolo\n', 'a A\nSolo\n'),
++                 ('Straße\nSTRASSE\n', 'Straße\n')]
++        for module in (pipe, shared):
++            for source, expected in cases:
++                with self.subTest(module=module.__name__, source=source):
++                    sink=io.StringIO()
++                    module.run(io.StringIO(source),sink,unique=True)
++                    self.assertEqual(sink.getvalue(),expected)
++            self.assertEqual(self.result(module,'a a\n'),'a a\na a\n')
++
++    def test_unique_cli_file_and_socket(self):
++        text='a A\nA a\nSolo\nsolo\n'
++        with tempfile.TemporaryDirectory() as folder:
++            folder=Path(folder); source=folder/'input.txt'
++            source.write_text(text,encoding='utf-8')
++            for arch in ('pipe','shared'):
++                for mode in ('file','socket'):
++                    with self.subTest(arch=arch, mode=mode):
++                        target=folder/f'{arch}-{mode}.txt'
++                        command=[sys.executable,'-m','kwic','--arch',arch,'--mode',mode,'--out',str(target),'--unique']
++                        if mode=='file':
++                            subprocess.run(command+['--in',str(source)],check=True)
++                        else:
++                            process=subprocess.Popen(command+['--port','0'],stdout=subprocess.PIPE,text=True)
++                            try:
++                                port=int(process.stdout.readline().split()[1])
++                                with socket.create_connection(('127.0.0.1',port),timeout=5) as client:
++                                    client.sendall(text.encode());client.shutdown(socket.SHUT_WR)
++                                self.assertEqual(process.wait(timeout=10),0)
++                            finally:
++                                if process.poll() is None:process.kill();process.wait()
++                                process.stdout.close()
++                        self.assertEqual(target.read_bytes(),b'a A\nSolo\n')
++
++    def test_reference_example_exact_bytes(self):
++        root=Path(__file__).resolve().parents[1]
++        text=(root/'data/sample.txt').read_text(encoding='utf-8')
++        expected=(root/'data/sample.expected.txt').read_bytes()
++        for module in (pipe,shared):
++            self.assertEqual(self.result(module,text).encode(),expected)
++
+ if __name__=='__main__': unittest.main()
