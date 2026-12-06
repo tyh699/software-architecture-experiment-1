@@ -1,0 +1,17 @@
+姓名：唐远航
+学号：2026140745
+验证时间：2026-12-06T21:37:44.147117+08:00
+Python：3.14.2 (tags/v3.14.2:df79316, Dec  5 2025, 17:18:21) [MSC v.1944 64 bit (AMD64)]
+系统：Windows-11-10.0.26300-SP0
+命令：python -m unittest discover -s tests -v
+
+test_equivalence (test_kwic.KWICTest.test_equivalence) ... ok
+test_shift_boundaries (test_kwic.KWICTest.test_shift_boundaries) ... ok
+test_socket_and_file_cli (test_kwic.KWICTest.test_socket_and_file_cli) ... ok
+test_sort_and_stability (test_kwic.KWICTest.test_sort_and_stability) ... ok
+test_whitespace_unicode (test_kwic.KWICTest.test_whitespace_unicode) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.362s
+
+OK
